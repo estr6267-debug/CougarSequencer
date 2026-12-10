@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"> <!--sets English as the primary languague-->
+<head>
+    <meta charset="UTF-8"> <!--uses this coding standard gor global text usuage-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--adjusts layout and layotu sizing-->
+    <title> CougarSequencer - Play</title>
+    <link rel="icon" type="image/png" href="../../images/Logo.png">
+    <!--this section will be used for customization-->
+    <link rel="stylesheet" href="../../cssFiles/style.css">
+    <script src="https://unpkg.com/tone"></script>
+</head>
+
+<body>
+
+     <button 
+            id = "backBtn"
+            class="sendBtn"
+            type = "button"
+            aria-label = "Song Manager Button"
+            title = "Song Manager">
+            Save</button>
+
+    <div class = "tool-bar">
+        <button 
+                id = "pianoBtn"
+                class="imageBtn"
+                onclick = "location.href='../instruments/pianoGrid.html'"
+                type = "button"
+                aria-label = "Piano Button"
+                title = "Piano">
+                🎹</button>
+        <button 
+                id = "bassBtn"
+                class="imageBtn"
+                onclick = "location.href='../instruments/bassGrid.html'"
+                type = "button"
+                aria-label = "Bass Button"
+                title = "Bass">
+                🎸</button>
+        <button 
+                id = "drumsBtn"
+                class="imageBtn"
+                onclick = "location.href='../instruments/drumsGrid.html'"
+                type = "button"
+                aria-label = "Drums Button"
+                title = "Drums">
+                🥁</button>
+        <button
+            id = "exportProject"
+            class="imageBtn"
+            type = "button"
+            aria-label = "Export Project"
+            title = "Export Project">
+            <!--This is for the icon-->
+            <svg xmlns = "http://www.w3.org/2000/svg"
+                width = "24"
+                height = "24"
+                viewBox = "0 0 24 24"
+                fill = "none"
+                stroke = "currentColor"
+                stroke-width = "2"
+                stroke-linecap = "round"
+                stroke-linejoin = "round">
+                
+                <path d = "M21 15v4a2 2 0 0 1-2 2H5 a2 2 0 0 1-2-2v-4"/>
+                
+                <polyline points = "7 10 12 15 17 10"/>
+
+                <line x1="12" y1="15" x2 ="12" y2 = "3"/> 
+            </svg>    
+            </button>
+    </div>
+
+<script src="../../jsFiles/getUserinfo.js"></script>
+<script src="../../jsFiles/account/saveProject.js"></script>
+<script src="../../jsFiles/exportProject.js"></script>
+
+</body>
+</html>

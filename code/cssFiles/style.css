@@ -1,0 +1,414 @@
+/* General CSS for all html */
+:root {
+            --bg-color: #071923;
+            --grid-line: #FFFFFF;
+            --active-note: #FFFFFF;
+        }
+
+        body {
+             background-color: var(--bg-color);
+             color: #FFFFFF; /*default text color(white)*/
+             display: flex; /*activates flexbot module which will eventually help with allignment*/
+             justify-content: center;
+             align-items: center;
+             min-height: 100vh; /* the minimum height is 100 percent of the window but it can grow if expanded*/
+             box-sizing: border-box; /*helps prevent breaking the grid when we size it*/
+        }
+
+        button{
+            width:65px;
+            height: 65px;
+
+            gap: 10px;
+            border: none;
+            border-radius: 16px;
+
+            background-color: #38BDF8;
+            color: #032B44;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+
+            display:inline-flex;
+            align-items: center;
+            justify-content:center;
+            box-sizing: border-box;
+        }
+
+        /* For send buttons */
+        .sendBtn{
+            width:  75px;
+            height: 45px;
+        }
+
+        /* For image buttons */
+        .imageBtn{
+             font-size: 25px;
+        }
+
+        /* For back buttons */
+        #backBtn{
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+        
+        button:hover{
+            background-color: #0E7490;
+            color: #032B44;
+        }
+
+        /* For groups of buttons */
+        .toolBar{
+            display: flex;
+            flex-direction: row;
+            /* align-items: center; */
+            gap: 12px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toolbtn svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        #href{
+            color:aliceblue;
+        }
+
+        /* For text boxes */
+        .input{
+            margin-bottom:16px;
+        }
+
+        /* For Song Manager */
+        .songBoxContainer{
+            display: flex;
+            flex-direction: column;
+            
+            color: hsl(0, 0%, 100%);
+            width: 250px;
+            border: 3px solid hsl(0, 0%, 100%);
+            margin-bottom: 15px;
+            /* display: inline-block; */
+            /* alxign-self: center; */
+            /* align-items: center; */
+       }
+       
+         .songBox{
+            width:250px;
+            /* border: 3px solid hsl(0, 0%, 100%); */
+            /* margin-right: 15px; */
+            margin-bottom: 15px;
+            /* display: inline-block; */
+            align-self: center;
+        }
+       
+         
+        .songMain{
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+            padding: 35px;
+        } 
+
+        .managerHeader{
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .managerHeader h1{
+            font-size: 50px;
+        }
+
+        .manager-btn-form{
+            display: flex;
+            flex-direction: column;
+            align-items: left;
+            gap: 15px;
+            position: absolute;
+            right: 300px;
+            top: 300px;
+        }
+
+        .manager-btn-form .create-btn {
+            background-color: #0ac038;
+            width:  75px;
+            height: 45px;
+        }
+
+        .manager-btn-form input{
+            position: absolute;
+            top: 120px;
+            left: 5px;
+            width: 180px;
+            height: 40px;
+        }
+
+        .create-btn:hover{
+            background-color: #08932b;
+        }
+
+
+
+        /*Shared styles*/
+
+        /*title leters*/
+        .shared-title {
+            color: #FFFFFF;
+            font-size: 56px;
+            font-weight: bold;
+            margin-bottom: 15px
+        } 
+        
+        /*subtitle text*/
+        .shared-subtitle {
+            color: #94A3B8;
+            font-size: 20px;
+            margin-bottom: 35px;
+        }
+        
+        /*filled button*/
+        .primary-btn {
+            width: 180px;
+            height: 55px;
+            background-color: #38BDF8;
+            color: #032B44;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary-btn:hover {
+            background-color: #0E7490;
+        }
+
+        /*Transparent Button*/
+        .secondary-btn {
+            width: 180px;
+            height: 55px;
+            background-color: transparent;
+            border: 2px solid #38BDF8;
+            color: #38BDF8;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .secondary-btn:hover {
+            background-color: #164E63;
+            color: #FFFFFF
+        }
+
+        /* HOME PAGE */
+
+        .welcome-page {
+            display: block;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Navigation Bar */
+        .welcome-navbar {
+            height: 85px;
+            background-color: #032B44;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 60px;
+            box-sizing: border-box;
+            border-bottom: 2px solid #164E63;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFFFFF;
+        }
+
+        .greeterBtn {
+            color: #38BDF8;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        /*Main Welcome Section */
+        .welcome-content {
+            min-height: calc(100vh - 85px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        /*Account Buttons*/
+        .welcome-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .welcome-buttons button{
+            width: 180px;
+            height: 55px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /*Guest Link*/
+        .guest-link{
+            margin-top: 25px;
+            color: #38BDF8;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .guest-link:hover,
+        .greeterBtn:hover {
+            color: #FFFFFF;
+        }
+
+        /*Login and Register Page*/
+
+        .acc-page{
+            margin: 0;
+            min-height: 100vh;
+            display: block;
+            background: #0D1B23;
+            color: #FFFFFF;
+        }
+
+        .acc-container {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /*Main/Left side*/
+        .acc-main {
+            width: 68.75%;
+            min-height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-sizing: border-box;
+            padding: 50px 30px;
+        }
+
+        .acc-form-container {
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .acc-form-container h1{
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .acc-form{
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .acc-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px 16px;
+            border: 1px solid #547386;
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: #000;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .acc-input::placeholder{
+            color: #64748B;
+        }
+
+        .acc-input::focus {
+            outline: none;
+            border-color: #38BDF8;
+        }
+
+        /*button response for Login and Regeister*/
+        .acc-res{
+            width: 100%;
+            min-height: 48px;
+            border: none;
+            border-radius: 7px;
+            background: #38BDF8;
+            color: #032B44;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .acc-res:hover {
+            background: #0E7490;
+        }
+
+        /*Sidebar/Right side*/
+        .acc-sidebar {
+            width: 31.25%;
+            min-height: 100vh;
+            display: flex;
+            flex-shrink: 0;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 35px;
+            box-sizing: border-box;
+            background: #032B44;
+        }
+
+        .acc-sidebar-content{
+            max-width: 300px;
+        }
+
+        .acc-sidebar-content h2{
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .acc-sidebar-content p{
+            color: #C3D0DC;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .acc-navigation-btn{
+            display: inline-block;
+            padding: 12px 30px;
+            border: 1px solid #38BDF8;
+            border-radius: 7px;
+            color: #38BDF8;
+            text-decoration: none;
+        }
+
+        .acc-navigation-btn:hover {
+            background: #164E63;
+            color:#FFFFFF;
+        }

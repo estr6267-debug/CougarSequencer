@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang = "en"> <!--sets primary language to english-->
+<html> 
+
+<!--Head section of the HTML file-->
+    <head>
+        <meta charset="UTF-8"> <!--uses this coding standard gor global text usuage-->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--adjusts layout and layotu sizing-->
+        <title> CougarSequencer - Song Manager</title>
+        <link rel="icon" type="image/png" href="../../images/Logo.png">
+        <!--this section will be used for customization-->
+        <link rel="stylesheet" href="../../cssFiles/style.css">
+
+<!-- Body section of the HTML file-->
+    <body class = "songMain">
+        <header class ="managerHeader">
+        <h1 class = "shared-title"> Song Manager </h1>
+        <h2 id="userGreeting"></h2>
+        <h4 id="response" class = "shared-subtitle"> Edit, Delete or Create Songs here! </h4>
+        </header>
+
+        <button id = "backBtn"
+            class="sendBtn"
+            type = "button"
+            aria-label = "Sign Out"
+            title = "Sign Out">
+            <!--This is for the icon-->
+            <svg xmlns = "http://www.w3.org/2000/svg"
+                width = "24"
+                height = "24"
+                viewBox = "0 0 24 24"
+                fill = "none"
+                stroke = "currentColor"
+                stroke-width = "2"
+                stroke-linecap = "round"
+                stroke-linejoin= "round">
+            
+                <path d = "M9 21H5a2 2 0 0 1-2-2V5 a2 2 0 0 1 2-2h4"/>
+
+                <polyline points = "16 17 21 12 16 7"/>
+
+                <line x1 ="21" y1="12" x2="9" y2="12"/>
+            </svg>    
+        </button>
+        
+         <div class = "manager-btn-form">
+            <button
+                id = "changeAccountBtn"
+                class="sendBtn"
+                type = "button"
+                aria-label = "Change Account Button"
+                title = "Change Account"
+                onclick = "location.href='accountPage.html'">
+                Change Account</button>
+
+            <button
+                id = "createSong"
+                class="create-btn"
+                aria-label = "Create Song Button"
+                title = "Create Song">
+                Create Song + 
+            </button>
+
+            <input 
+                id="songTitle" 
+                type="text" 
+                placeholder="" 
+                style="display: none;">
+        </div>
+
+
+    <!-- The Song Box List -->
+    <div class = "songBoxContainer" id="songBoxContainer">
+        <div class="songBox" id="songBox"></div>
+    </div>
+
+        <script src="../../jsFiles/getUserinfo.js"></script>
+        <script src="../../jsFiles/account/projects.js" defer></script>
+        <script src="../../jsFiles/account/logOut.js"></script>
+        <script src="../../jsFiles/account/openProject.js"></script>
+        <script src="../../jsFiles/instrumentPage.js"></script>
+        <script src="../../jsFiles/account/createProject.js"></script>
+        <script src="../../jsFiles/account/deleteProject.js"></script>
+        <script src="../../jsFiles/account/changeSongName.js"></script>
+    </body>
+</html>

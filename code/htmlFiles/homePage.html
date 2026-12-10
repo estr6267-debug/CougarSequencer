@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CougarSequencer - Welcome</title>
+  <link rel="icon" type="image/png" href="../images/Logo.png">
+  <link rel ="stylesheet" href="../cssFiles/style.css">
+</head>
+<body class = "welcome-page">
+  <!--Navigation Bar-->
+    <nav class="welcome-navbar">
+      <img src ="../images/Logo.png" width="50" height="50">
+      <div class = "logo">CougarSequencer</div>
+
+      <a id="greeterBtn" class="greeterBtn">Welcome</a>
+    </nav>
+
+    <!--Main Welcome Section-->
+    <main class="welcome-content">
+      <h1 class="page-title">Where Story Meets Song</h1>
+
+      <p class="shared-subtitle" id="greeter"> 
+        Every song has a story, let's start writing yours
+      </p>
+
+      <!--Account Options -->
+      <div class ="welcome-buttons">
+
+        <button
+          class="primary-btn"
+          onclick="window.location.href='account/register.html'"
+          type="button">
+          Create Account
+        </button>
+
+        <button
+          class="secondary-btn"
+          onclick="window.location.href='account/login.html'"
+          type="button">
+          Sign In
+        </button>
+
+      </div>
+      <a id="selectSong" class="guest-link">Continue as Guest</a>
+
+    </main>
+    <!-- To involve the JS code for gathering the data that the user submits via button -->
+<script src="../jsFiles/greeter.js"></script>
+<script src="../../jsFiles/guest/guestOpenProject.js"></script>
+<script src="../../jsFiles/getUserinfo.js"></script>
+<script src="../../jsFiles/instrumentPage.js"></script>
+<script src="../jsFiles/initialize.js"></script>
+</body>
+</html>
