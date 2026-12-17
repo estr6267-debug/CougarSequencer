@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en"> <!--sets English as the primary languague-->
+<head>
+    <meta charset="UTF-8"> <!--uses this coding standard gor global text usuage-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--adjusts layout and layotu sizing-->
+    <title>CougarSequencer</title>
+    <script src="https://unpkg.com/tone"></script>
+    <style>
+        /* General CSS for all html */
+        :root {
+            --bg-color: #071923;
+            --grid-line: #FFFFFF;
+            --active-note: #FFFFFF;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #FFFFFF; /*default text color(white)*/
+            display: flex; /*activates flexbot module which will eventually help with allignment*/
+            justify-content: center;
+            align-items: center;  
+            min-height: 100vh; /* the minimum height is 100 percent of the window but it can grow if expanded*/
+            box-sizing: border-box; /*helps prevent breaking the grid when we size it*/
+        }
+
+        button{
+            cursor: pointer;
+            padding: 6px 16px;
+            text-align: center;
+            min-width: 5rem;
+            background-color: #38BDF8;
+            color: #032B44;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover{
+            background-color: #0E7490;
+            color: #032B44;
+        }
+
+        .sequencer-layout-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: max-content; 
+            gap: 10px;
+        }
+
+        .top-controls-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .playback-cluster{
+            display: flex;
+            gap: 20px;
+        }
+
+        .volumeSlider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .volumeSlider input[type="range"]{
+            width: 120px;
+            cursor: pointer;
+        }
+
+        /* GRID */
+        .sequencer-layout{ /*locks the layout*/
+            display:flex;
+            align-items: center;
+            height: min(85vw,85vh);
+        }
+
+        /*this is for the note containers*/
+        .labels-container{
+            display:grid;
+            grid-template-rows: repeat(var(--col),1fr);
+            height: 100%;
+            padding-right: 10px;
+            font-family: monospace;
+            font-size: min(1.5vw,1.5vh,14px);
+            text-align: right;
+            align-items: center;
+            color:rgba(255,255,255,0.8);
+        }
+
+        .grid-container{
+            position: relative;
+            display: grid; /*CSS grid properties*/
+            gap: 2px;
+            background-color: var(--grid-line);
+            width: min(85vw,85vh);
+            height: min(85vw, 85vh);
+            border: 2px solid var(--grid-line);       
+        }
+
+        .cell{
+            background-color: var(--bg-color);
+            cursor:pointer; /*switches the mouse to the hand because I like that better and its cute*/  
+        }
+
+        .tempoMeter {
+            width: 2px;
+            height: min(85vw, 85vh); 
+            background-color: #5cee49;
+
+            grid-column: 1;
+            grid-row: 1 / -1;
+            justify-self: start;
+            align-self: end;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #display{
+            font-size: 2rem;
+            font-family: monospace;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 2px hsl(0, 0%, 0%, 0.75);
+            margin-bottom: 25px;
+        }
+
+        .cell:hover{
+            background-color:#0E7490; /*a grey color that appear when the cursor hovers over a box/note*/
+        }
+
+        .cell.active{
+            background-color: var(--active-note);
+        }
+    </style>
+</head>
+<body>
+    <div class="sequencer-layout-wrapper">
+        <div class="top-controls-panel">
+            <button class="sendBtn" id="clearBtn" type="button" aria-label="Clear Button" title="Clear"> Clear</button>
+            <!--This is to start over-->
+            <button class="sendBtn" id="startFromZero" type="button" aria-label="Start From Zero Button" title="Reset"> Reset </button>
+            <button class="sendBtn" id="exportProject" type="button" aria-label="Export Button" title="Export"> Export</button>
+            <input type="text" class="input" id="bpmNum" value="60"/>
+            <div class="playback-cluster">
+                <!--This is to play all-->
+                <button class="btn" id="playAllBtn" type="button" aria-label="Play Button" title="Play"> ▶ All</button>
+                <!--This is to pause all-->
+                <button class="btn" id="pauseAllBtn" type="button" aria-label="Pause Button" title="Pause" style="display: none;"> ⏸ All</button>
+            </div>
+        </div>
+
+        <div id="display">00:00</div>
+
+        <!-- PIANO -->
+        <div class="top-controls-panel">
+            <h1 class="sequencer-title">Piano</h1>
+            <button class="btn" id="playBtn-Piano" type="button"> ▶ Piano</button>
+            <button class="btn" id="pauseBtn-Piano" type="button" style="display: none;"> ⏸ Piano</button>
+            <div class="volumeSlider"> 
+                <label for="volume-Piano">Volume</label>
+                <input type="range" id="volume-Piano" min="0" max="100" value="75"> 
+            </div>
+        </div>
+        <div class="sequencer-layout">
+            <div class="labels-container" id="labelsColumn-Piano"></div>
+            <div class="grid-container" id="sequencerGrid-Piano">
+                <div class="tempoMeter" id="tempoMeter-Piano"></div>
+            </div>
+        </div>
+
+        <!-- BASS -->
+        <div class="top-controls-panel">
+            <h1 class="sequencer-title">Bass</h1>
+            <button class="btn" id="playBtn-Bass" type="button"> ▶ Bass</button>
+            <button class="btn" id="pauseBtn-Bass" type="button" style="display: none;"> ⏸ Bass</button>
+            <div class="volumeSlider"> 
+                <label for="volume-Bass">Volume</label>
+                <input type="range" id="volume-Bass" min="0" max="100" value="75"> 
+            </div>
+        </div>
+        <div class="sequencer-layout">
+            <div class="labels-container" id="labelsColumn-Bass"></div>
+            <div class="grid-container" id="sequencerGrid-Bass">
+                <div class="tempoMeter" id="tempoMeter-Bass"></div>
+            </div>
+        </div>
+
+        <!-- DRUMS -->
+        <div class="top-controls-panel">
+            <h1 class="sequencer-title">Drums</h1>
+            <button class="btn" id="playBtn-Drums" type="button"> ▶ Drums</button>
+            <button class="btn" id="pauseBtn-Drums" type="button" style="display: none;"> ⏸ Drums</button>
+            <div class="volumeSlider"> 
+                <label for="volume-Drums">Volume</label>
+                <input type="range" id="volume-Drums" min="0" max="100" value="75"> 
+            </div>
+        </div>
+        <div class="sequencer-layout">
+            <div class="labels-container" id="labelsColumn-Drums"></div>
+            <div class="grid-container" id="sequencerGrid-Drums">
+                <div class="tempoMeter" id="tempoMeter-Drums"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sampleConfigs = {
+            Piano: {
+                baseUrl: 'https://tonejs.' + 'github.io/audio/salamander/',
+            },
+            Bass: {
+                baseUrl: 'https://nbrosowsky.' + 'github.io/tonejs-instruments/samples/bass-electric/',
+            },
+            Drums: {
+                baseUrl: 'https://tonejs.' + 'github.io/audio/drum-samples/acoustic-kit/',
+            }
+        };
+
+        const instrumentData = {
+            Piano: {
+                instruName: "Piano",
+                volume: 75,
+                scaleNotes: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+                row: 24,
+                col: 24,
+                sample: {
+                    'C4': 'C4.mp3',
+                    'D#4': 'Ds4.mp3',
+                    'F#4': 'Fs4.mp3',
+                    'A4': 'A4.mp3',
+                    'C5': 'C5.mp3',
+                    'D#5': 'Ds5.mp3',
+                    'F#5': 'Fs5.mp3',
+                    'A5': 'A5.mp3'
+                },
+                notes: {}
+            },
+            Bass: {
+                instruName: "Bass",
+                volume: 75,
+                scaleNotes: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+                row: 24,
+                col: 24,
+                sample: {
+                    'E1': 'E1.mp3',
+                    'G1': 'G1.mp3',
+                    'A#1': 'As1.mp3',
+                    'C#2': 'Cs2.mp3',
+                    'E2': 'E2.mp3',
+                    'G2': 'G2.mp3',
+                    'A#2': 'As2.mp3',
+                    'C#3': 'Cs3.mp3',
+                    'E3': 'E3.mp3',
+                    'G3': 'G3.mp3',
+                    'A#3': 'As3.mp3',
+                    'C#4': 'Cs4.mp3'
+                },
+                notes: {}
+            },
+            Drums: {
+                instruName: "Drums",
+                volume: 75,
+                scaleNotes: ['Crash', 'Hi-Hat', 'Ride', 'Tom-Tom', 'Floor Toms', 'Snare', 'Bass Drum'],
+                row: 7,
+                col: 24,
+                sample: {
+                    'Bass Drum': 'kick.mp3',
+                    'Snare': 'snare.mp3',
+                    'Floor Toms': 'tom3.mp3',
+                    'Tom-Tom': 'tom2.mp3',
+                    'Ride': 'hihat.mp3',
+                    'Hi-Hat': 'hihat.mp3',
+                    'Crash': 'hihat.mp3',
+                },
+                notes: {}
+            }
+        };
+
+        const sequencers = {};
+        const bpmInput = document.getElementById('bpmNum');
+        Tone.getTransport().bpm.value = Number(bpmInput.value) || 60;
+
+        bpmInput.addEventListener('input', () => {
+            const val = Number(bpmInput.value);
+            if (val > 0) Tone.getTransport().bpm.value = val;
+        });
+
+        ["Piano", "Bass", "Drums"].forEach(name => {
+            const instru = instrumentData[name];
+            const config = sampleConfigs[name];
+            const grid = document.getElementById(`sequencerGrid-${name}`);
+            const labelsColumn = document.getElementById(`labelsColumn-${name}`);
+            const volumeInput = document.getElementById(`volume-${name}`);
+            const tempoMeter = document.getElementById(`tempoMeter-${name}`);
+            const playBtn = document.getElementById(`playBtn-${name}`);
+            const pauseBtn = document.getElementById(`pauseBtn-${name}`);
+
+            const col = instru.col;
+            const row = instru.row;
+            const scaleNotes = instru.scaleNotes;
+
+            for (let r = 1; r <= row; r++) {
+                instru.notes[r] = [];
+            }
+
+            grid.style.position = 'relative';
+            grid.style.gridTemplateColumns = `repeat(${col}, minmax(0, 1fr))`;
+            grid.style.gridTemplateRows = `repeat(${row}, minmax(0, 1fr))`;
+            labelsColumn.style.setProperty('--col', row);
+
+            let isLoaded = false;
+            let currentStep = 0;
+            let instruSample;
+
+            const volNode = new Tone.Volume(Tone.gainToDb(instru.volume / 100)).toDestination();
+
+            if (name === "Drums") {
+                instruSample = new Tone.Players({
+                    urls: instru.sample,
+                    baseUrl: config.baseUrl,
+                    onload: () => {
+                        ["Tom-Tom", "Floor Toms", "Snare", "Hi-Hat", "Bass Drum"].forEach(drum => {
+                            if (instruSample.has(drum)) {
+                                instruSample.player(drum).connect(volNode);
+                            }
+                        });
+
+                        const ridePlayer = instruSample.player('Ride');
+                        ridePlayer.playbackRate = 0.85;
+                        const rideFilter = new Tone.Filter({
+                            type: "bandpass",
+                            frequency: 3500,
+                            Q: 1.5
+                        }).connect(volNode);
+                        ridePlayer.connect(rideFilter);
+
+                        const crashPlayer = instruSample.player("Crash");
+                        crashPlayer.playbackRate = 0.65;
+
+                        const crashFilter = new Tone.Filter({
+                            type: "lowpass",
+                            frequency: 8000,
+                            Q: 2.5
+                        });
+
+                        const crashDistortion = new Tone.Distortion({
+                            distortion: 0.6,
+                            wet: 0.7
+                        }).connect(volNode);
+
+                        crashPlayer.chain(crashFilter, crashDistortion);
+
+                        isLoaded = true;
+                        console.log(`${instru.instruName} loaded successfully`);
+                    }
+                });
+            } else {
+                instruSample = new Tone.Sampler({
+                    urls: instru.sample,
+                    release: name === "Bass" ? 0.4 : 1.2,
+                    baseUrl: config.baseUrl,
+                    onload: () => {
+                        isLoaded = true;
+                        console.log(`${instru.instruName} loaded successfully`);
+                    }
+                });
+
+                if (name === "Bass") {
+                    const bassFilter = new Tone.Filter({
+                        type: "lowpass",
+                        frequency: 600,
+                        rolloff: -24,
+                    }).connect(volNode);
+                    instruSample.connect(bassFilter);
+                } else {
+                    instruSample.connect(volNode);
+                }
+            }
+
+            // volume slider mapping
+            function UpdateVolume() {
+                const val = Number(volumeInput.value);
+                if (val == 0) {
+                    volNode.mute = true;
+                } else {
+                    volNode.mute = false;
+                    volNode.volume.value = Tone.gainToDb(val / 100);
+                }
+                instru.volume = val;
+            }
+            volumeInput.addEventListener('input', UpdateVolume);
+            UpdateVolume();
+
+            let generatedNotes = [];
+            if (name === "Drums") {
+                generatedNotes = scaleNotes;
+            } else {
+                const startOctave = name === "Bass" ? 1 : 4;
+                const notesPerOctave = scaleNotes.length;
+                for (let i = 0; i < row; i++) {
+                    const noteIndex = i % notesPerOctave;
+                    const octaveOffset = Math.floor(i / notesPerOctave);
+                    const currentOctave = startOctave + octaveOffset;
+                    generatedNotes.push(`${scaleNotes[noteIndex]}${currentOctave}`);
+                }
+                generatedNotes.reverse();
+            }
+
+            generatedNotes.forEach(noteName => {
+                const labelNode = document.createElement('div');
+                labelNode.textContent = noteName;
+                labelsColumn.appendChild(labelNode);
+            });
+
+            const columns = Array.from({ length: col }, () => []);
+            const cellGrid = {};
+
+            for (let r = 0; r < row; r++) {
+                cellGrid[r] = {};
+                for (let c = 0; c < col; c++) {
+                    const cell = document.createElement('div');
+                    cellGrid[r][c] = cell;
+
+                    cell.classList.add("cell");
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    cell.dataset.note = generatedNotes[r];
+
+                    cell.addEventListener('click', async () => {
+                        await Tone.start();
+                        cell.classList.toggle('active');
+
+                        if (!instru.notes[r + 1].includes(c + 1)) {
+                            instru.notes[r + 1].push(c + 1);
+                        } else {
+                            const i = instru.notes[r + 1].indexOf(c + 1);
+                            instru.notes[r + 1].splice(i, 1);
+                        }
+
+                        if (cell.classList.contains('active') && isLoaded) {
+                            if (name === "Drums") {
+                                instruSample.player(generatedNotes[r]).start();
+                            } else {
+                                instruSample.triggerAttackRelease(generatedNotes[r], '8n');
+                            }
+                        }
+                    });
+
+                    cell.style.gridRow = `${r + 1}`;
+                    cell.style.gridColumn = `${c + 1}`;
+                    grid.appendChild(cell);
+                    columns[c].push(cell);
+                }
+            }
+
+            const loop = new Tone.Loop((time) => {
+                const step = currentStep;
+                const activeNotes = [];
+
+                columns[step].forEach(cell => {
+                    if (cell.classList.contains('active')) {
+                        activeNotes.push(cell.dataset.note);
+                    }
+                });
+
+                if (activeNotes.length > 0 && isLoaded) {
+                    if (name === "Drums") {
+                        activeNotes.forEach(note => {
+                            instruSample.player(note).start(time);
+                        });
+                    } else {
+                        instruSample.triggerAttackRelease(activeNotes, '8n', time);
+                    }
+                }
+
+                Tone.getDraw().schedule(() => {
+                    tempoMeter.style.gridColumn = `${step + 1}`;
+                }, time);
+
+                currentStep = (currentStep + 1) % col;
+            }, '4n');
+
+            playBtn.addEventListener('click', async () => {
+                await Tone.start();
+                if (loop.state !== 'started') loop.start(0);
+                if (Tone.Transport.state !== 'started') Tone.Transport.start();
+                playBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+            });
+
+            pauseBtn.addEventListener('click', () => {
+                loop.stop();
+                playBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+            });
+
+            sequencers[name] = {
+                instru,
+                row,
+                col,
+                cellGrid,
+                volumeInput,
+                UpdateVolume,
+                loop,
+                playBtn,
+                pauseBtn,
+                tempoMeter,
+                resetStep: () => { currentStep = 0; }
+            };
+        });
+
+        // Play All / Pause All
+        const playAllBtn = document.getElementById('playAllBtn');
+        const pauseAllBtn = document.getElementById('pauseAllBtn');
+
+        playAllBtn.addEventListener('click', async () => {
+            await Tone.start();
+            Object.values(sequencers).forEach(seq => {
+                if (seq.loop.state !== 'started') seq.loop.start(0);
+                seq.playBtn.style.display = 'none';
+                seq.pauseBtn.style.display = 'inline-block';
+            });
+            if (Tone.Transport.state !== 'started') Tone.Transport.start();
+            playAllBtn.style.display = 'none';
+            pauseAllBtn.style.display = 'inline-block';
+        });
+
+        pauseAllBtn.addEventListener('click', () => {
+            Object.values(sequencers).forEach(seq => {
+                seq.loop.stop();
+                seq.playBtn.style.display = 'inline-block';
+                seq.pauseBtn.style.display = 'none';
+            });
+            Tone.Transport.pause();
+            pauseAllBtn.style.display = 'none';
+            playAllBtn.style.display = 'inline-block';
+        });
+
+        // Clear Button
+        document.getElementById("clearBtn").addEventListener('click', () => {
+            Object.values(sequencers).forEach(seq => {
+                for (let r = 0; r < seq.row; r++) {
+                    for (let c = 0; c < seq.col; c++) {
+                        if (seq.instru.notes[r + 1].includes(c + 1)) {
+                            seq.cellGrid[r][c].classList.toggle('active');
+                            const i = seq.instru.notes[r + 1].indexOf(c + 1);
+                            seq.instru.notes[r + 1].splice(i, 1);
+                        }
+                    }
+                }
+                seq.volumeInput.value = 50;
+                seq.UpdateVolume();
+            });
+        });
+
+        // Reset Button
+        document.getElementById("startFromZero").addEventListener('click', () => {
+            Object.values(sequencers).forEach(seq => {
+                seq.loop.stop();
+                seq.resetStep();
+                seq.tempoMeter.style.gridColumn = '1';
+                seq.playBtn.style.display = 'inline-block';
+                seq.pauseBtn.style.display = 'none';
+            });
+            Tone.Transport.stop();
+            pauseAllBtn.style.display = 'none';
+            playAllBtn.style.display = 'inline-block';
+        });
+
+        // Export WAV Button
+        document.getElementById("exportProject").addEventListener('click', async () => {
+            console.log("Step 1: Clicked Export");
+            const bpm = Number(document.getElementById('bpmNum').value) || 60;
+            const loadedInstruments = ["Piano", "Bass", "Drums"].map(name => ({
+                name,
+                inst: instrumentData[name]
+            }));
+            console.log("Step 2: Loaded instruments", loadedInstruments);
+
+            const totalColumns = Math.max(...loadedInstruments.map(({ inst }) => inst?.col || 0), 24);
+
+            const urls = {
+                Piano: {
+                    baseUrl: 'https://tonejs.' + 'github.io/audio/salamander/',
+                },
+                Bass: {
+                    baseUrl: 'https://nbrosowsky.' + 'github.io/tonejs-instruments/samples/bass-electric/',
+                },
+                Drums: {
+                    baseUrl: 'https://tonejs.' + 'github.io/audio/drum-samples/acoustic-kit/',
+                }
+            };
+
+            const buf = await Tone.Offline(async ({ transport }) => {
+                transport.bpm.value = bpm;
+
+                const tracks = loadedInstruments.map(({ name, inst }) => {
+                    if (!inst || !inst.row || !inst.sample || Object.keys(inst.sample).length === 0) return null;
+                    const vol = new Tone.Volume(Tone.gainToDb((inst.volume ?? 100) / 100)).toDestination();
+                    vol.mute = inst.volume === 0;
+
+                    const labels = name === "Drums"
+                        ? [...inst.scaleNotes]
+                        : Array.from({ length: inst.row }, (_, i) =>
+                            `${inst.scaleNotes[i % inst.scaleNotes.length]}${name === "Bass" ? 1 + Math.floor(i / inst.scaleNotes.length) : 4 + Math.floor(i / inst.scaleNotes.length)}`
+                        ).reverse();
+
+                    let sampler;
+                    const ready = new Promise(resolve => {
+                        if (name === "Drums") {
+                            sampler = new Tone.Players({
+                                urls: inst.sample,
+                                baseUrl: urls.Drums.baseUrl,
+                                onload: () => {
+                                    if (sampler.has("Ride")) {
+                                        sampler.player("Ride").playbackRate = 0.85;
+                                        sampler.player("Ride").connect(new Tone.Filter({ type: "bandpass", frequency: 3500, Q: 1.5 }).connect(vol));
+                                    }
+
+                                    if (sampler.has("Crash")) {
+                                        sampler.player("Crash").playbackRate = 0.65;
+                                        sampler.player("Crash").connect(new Tone.Filter({ type: "lowpass", frequency: 8000, Q: 2.5 }).connect(new Tone.Distortion({ distortion: 0.6, wet: 0.7 }).connect(vol)));
+                                    }
+
+                                    ["Bass Drum", "Hi-Hat", "Snare", "Floor Toms", "Tom-Tom"].forEach(d => sampler.has(d) && sampler.player(d).connect(vol));
+                                    resolve();
+                                }
+                            });
+                        } else {
+                            const dest = name === "Bass" ? new Tone.Filter({ type: "lowpass", frequency: 600, rolloff: -24 }).connect(vol) : vol;
+                            sampler = new Tone.Sampler({ urls: inst.sample, release: name === "Bass" ? 0.4 : 1.2, baseUrl: urls[name].baseUrl, onload: resolve }).connect(dest);
+                        }
+                    });
+                    return { name, inst, sampler, labels, ready };
+                }).filter(Boolean);
+
+                await Promise.all(tracks.map(t => t.ready));
+
+                tracks.forEach(({ name, inst, sampler, labels }) => {
+                    const events = [];
+                    Object.entries(inst.notes || {}).forEach(([rowKey, activeCols]) => {
+                        const note = labels[Number(rowKey) - 1];
+                        activeCols.forEach(col => {
+                            events.push({ note, col: Number(col), time: `0:${col - 1}:0` });
+                        });
+                    });
+
+                    events.sort((a, b) => a.col - b.col);
+                    events.forEach(({ note, time }) => {
+                        transport.schedule((t) => {
+                            name === "Drums"
+                                ? sampler.has(note) && sampler.player(note).start(t)
+                                : sampler.triggerAttackRelease(note, "8n", t);
+                        }, time);
+                    });
+                });
+
+                console.log("Step 3: Samples loaded, rendering...");
+                transport.start(0);
+            }, (60 / bpm) * totalColumns + 1.2);
+
+            const raw = buf.get(), ch = raw.numberOfChannels, len = raw.length * ch * 2;
+            const view = new DataView(new ArrayBuffer(44 + len));
+            const str = (o, s) => [...s].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+            str(0, 'RIFF'); view.setUint32(4, 36 + len, true); str(8, 'WAVE');
+            str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+            view.setUint16(22, ch, true); view.setUint32(24, raw.sampleRate, true);
+            view.setUint32(28, raw.sampleRate * ch * 2, true); view.setUint16(32, ch * 2, true);
+            view.setUint16(34, 16, true); str(36, 'data'); view.setUint32(40, len, true);
+
+            const data = Array.from({ length: ch }, (_, c) => raw.getChannelData(c));
+            for (let i = 0, o = 44; i < raw.length; i++) {
+                for (let c = 0; c < ch; c++, o += 2) {
+                    const v = Math.max(-1, Math.min(1, data[c][i]));
+                    view.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+                }
+            }
+            const name = "song";
+            const a = Object.assign(document.createElement("a"), {
+                href: URL.createObjectURL(new Blob([view], { type: "audio/wav" })),
+                download: `${name}.wav`
+            });
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            console.log(`${name}.wav was exported`);
+        });
+    </script>
+</body>
+</html>
